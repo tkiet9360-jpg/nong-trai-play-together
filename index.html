@@ -3,188 +3,273 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Nông Trại 3D V8.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#b9edff;color:#38533c}
-header{background:linear-gradient(#70d8ff,#b8f1ff);padding:22px 12px;text-align:center}
-h1{margin:0;color:#fff;text-shadow:2px 3px #5599b0;font-size:27px}
-.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
-.stat{background:#fff;padding:9px 15px;border-radius:18px;font-weight:bold;box-shadow:0 3px #a2cdd2}
-nav{display:flex;gap:8px;padding:12px;justify-content:center;flex-wrap:wrap}
-button{border:0;border-radius:15px;padding:11px 16px;font-weight:bold;background:#fff;color:#45664b;box-shadow:0 3px #c4d7c5;cursor:pointer}
-button:active{transform:translateY(2px);box-shadow:none}
-button.active,.green{background:#65d77a;color:white;box-shadow:0 3px #3aab55}
-main{padding:12px;max-width:850px;margin:auto}
-.panel{background:#ffffffd9;border-radius:22px;padding:16px;margin-bottom:15px;box-shadow:0 4px 10px #78b8b766}
-h2{margin:0 0 12px;color:#4c9d60}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.plot,.crop{background:#eaffdf;border:2px solid #c5eab0;border-radius:18px;padding:12px;text-align:center}
-.plot .emoji{font-size:38px}
-.crop{background:#fff8dc}
-.crop .emoji{font-size:34px}
-.small{font-size:13px;color:#6c806b;margin:7px 0}
-.timer{font-weight:bold;color:#e17d35;margin:8px}
-button:disabled{opacity:.45}
-footer{text-align:center;padding:20px;color:#638b83;font-size:12px}
-@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body{margin:0;overflow:hidden;font-family:Arial;background:#8ed9ff;touch-action:none}
+#game{position:fixed;inset:0}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{background:#ffffffdf;border:2px solid white;border-radius:15px;padding:9px 12px;font-weight:bold;color:#31552d;font-size:14px}
+#quest{position:fixed;top:65px;left:10px;background:#fffdf0;padding:10px 13px;border-radius:13px;color:#59451e;font-size:13px}
+#controls{position:fixed;bottom:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#joy{width:125px;height:125px;border-radius:50%;background:#ffffff70;border:3px solid white;position:relative;pointer-events:auto}
+#stick{position:absolute;width:52px;height:52px;border-radius:50%;background:#54a9ed;border:3px solid white;left:33px;top:33px}
+#buttons{display:flex;flex-direction:column;gap:10px;pointer-events:auto;align-items:center}
+.action{border:3px solid white;border-radius:50%;width:66px;height:66px;background:#ffca50;color:#603d00;font-size:14px;font-weight:bold}
+#jump{background:#72c9ff;color:#06466c}
+#message{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:white;padding:10px 16px;border-radius:15px;font-weight:bold;color:#31552d;display:none;text-align:center;max-width:90%}
+#hint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:white;text-shadow:0 1px 3px #333;white-space:nowrap}
 </style>
 </head>
 <body>
-<header>
-<h1>🌈 NÔNG TRẠI VUI VẺ 🌈</h1>
-<div class="stats">
-<div class="stat">🪙 <span id="coins">500</span> xu</div>
-<div class="stat">⭐ Cấp <span id="level">1</span></div>
-<div class="stat">🌱 <span id="count">0</span>/20 ô</div>
+<div id="game"></div>
+<div id="hud">
+<div class="panel">🌾 NÔNG TRẠI 3D</div>
+<div class="panel">🪙 <span id="coins">100</span></div>
 </div>
-</header>
-
-<nav>
-<button class="active" onclick="showPage('farm',this)">🏡 Nông trại</button>
-<button onclick="showPage('shop',this)">🛒 Cửa hàng</button>
-<button onclick="showPage('bag',this)">🎒 Túi đồ</button>
-</nav>
-
-<main>
-<section id="farm" class="panel">
-<h2>🌻 Khu vườn của bạn</h2>
-<p class="small">Chọn ô đất để trồng cây. Cây sẽ tự đếm ngược thời gian!</p>
-<div class="grid" id="plots"></div>
-</section>
-
-<section id="shop" class="panel" hidden>
-<h2>🛒 Cửa hàng hạt giống</h2>
-<div class="grid" id="seeds"></div>
-</section>
-
-<section id="bag" class="panel" hidden>
-<h2>🎒 Túi nông sản</h2>
-<div id="inventory"></div>
-</section>
-</main>
-<footer>🌼 Chăm sóc khu vườn mỗi ngày nhé! 🌼</footer>
-
+<div id="quest">📜 <b>Nhiệm vụ</b><br>Thu hoạch 3 cây cà rốt<br>Tiến độ: <span id="progress">0</span>/3</div>
+<div id="message"></div>
+<div id="controls">
+<div id="joy"><div id="stick"></div></div>
+<div id="buttons">
+<button class="action" id="harvest">🌱<br>Gieo</button>
+<button class="action" id="jump">⬆️<br>Nhảy</button>
+<button class="action" id="pet">🐶<br>Gọi cún</button>
+</div>
+</div>
+<div id="hint">Kéo joystick để di chuyển • Đến gần luống cây để gieo hoặc thu hoạch</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const crops=[
-{name:"Cà rốt",emoji:"🥕",time:15,cost:10,sell:25},
-{name:"Dâu tây",emoji:"🍓",time:54,cost:20,sell:45},
-{name:"Việt quất",emoji:"🫐",time:283,cost:35,sell:75},
-{name:"Nấm",emoji:"🍄",time:480,cost:40,sell:90},
-{name:"Ngô",emoji:"🌽",time:720,cost:50,sell:110},
-{name:"Bí ngô",emoji:"🎃",time:1470,cost:70,sell:150},
-{name:"Dưa hấu",emoji:"🍉",time:2250,cost:100,sell:220},
-{name:"Dừa",emoji:"🥥",time:129600,cost:150,sell:350},
-{name:"Cà chua",emoji:"🍅",time:180,cost:30,sell:65},
-{name:"Nho",emoji:"🍇",time:600,cost:60,sell:130},
-{name:"Hoa hướng dương",emoji:"🌻",time:900,cost:55,sell:120},
-{name:"Khoai tây",emoji:"🥔",time:300,cost:25,sell:60},
-{name:"Ớt",emoji:"🌶️",time:420,cost:35,sell:80},
-{name:"Táo",emoji:"🍎",time:1800,cost:90,sell:200},
-{name:"Chuối",emoji:"🍌",time:1200,cost:75,sell:165},
-{name:"Cam",emoji:"🍊",time:1000,cost:65,sell:145},
-{name:"Lê",emoji:"🍐",time:1100,cost:70,sell:155},
-{name:"Hoa hồng",emoji:"🌹",time:1500,cost:85,sell:190},
-{name:"Dứa",emoji:"🍍",time:2000,cost:95,sell:210},
-{name:"Thanh long",emoji:"🐉",time:2400,cost:110,sell:240}
-];
+(()=>{
+if(!window.THREE){
+ const m=document.getElementById('message');
+ m.style.display='block';
+ m.textContent='Không tải được thư viện 3D. Kiểm tra mạng rồi tải lại trang.';
+ return;
+}
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8ed9ff);
+scene.fog=new THREE.Fog(0x8ed9ff,28,75);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+document.getElementById('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x668844,1.5));
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(-10,20,10);sun.castShadow=true;scene.add(sun);
 
-let data;
-try{data=JSON.parse(localStorage.getItem("farm50"))}catch(e){}
-if(!data)data={coins:500,level:1,plots:Array(20).fill(null),bag:[]};
-data.plots=data.plots||Array(20).fill(null);
-data.bag=data.bag||[];
-data.coins=data.coins??500;
-data.level=data.level??1;
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.85});}
+function cube(w,h,d,c,x,y,z){
+ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+ o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;
+}
+function ball(r,c,x,y,z){
+ const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(c));
+ o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o;
+}
 
-let selected=0;
+// Mặt đất và đường
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x73c95b));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+cube(3,.04,55,0xcdbb8b,0,.025,0);
 
-function save(){
-localStorage.setItem("farm50",JSON.stringify(data));
-}
-function showPage(page,btn){
-document.querySelectorAll("main section").forEach(s=>s.hidden=true);
-document.getElementById(page).hidden=false;
-document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
-render();
-}
-function formatTime(sec){
-sec=Math.max(0,Math.ceil(sec));
-let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
-if(h)return h+" giờ "+m+" phút";
-if(m)return m+" phút "+s+" giây";
-return s+" giây";
-}
-function render(){
-document.getElementById("coins").textContent=data.coins;
-document.getElementById("level").textContent=data.level;
-document.getElementById("count").textContent=data.plots.filter(Boolean).length;
-document.getElementById("plots").innerHTML=data.plots.map((p,i)=>{
-if(!p)return `<div class="plot"><div class="emoji">🟫</div><b>Ô đất ${i+1}</b><p class="small">Đất trống</p><button class="green" onclick="plant(${i})">🌱 Trồng cây</button></div>`;
-let crop=crops[p.crop],left=Math.ceil((p.finish-Date.now())/1000);
-if(left<=0)return `<div class="plot"><div class="emoji">${crop.emoji}</div><b>${crop.name}</b><p class="timer">✨ Đã chín!</p><button class="green" onclick="harvest(${i})">🧺 Thu hoạch</button></div>`;
-return `<div class="plot"><div class="emoji">${crop.emoji}</div><b>${crop.name}</b><p class="timer" id="timer${i}">⏳ ${formatTime(left)}</p><div class="small">Đang lớn lên...</div></div>`;
-}).join("");
+// Nhà
+cube(5,3.5,4,0xffdf9d,-8,1.75,-8);
+const roof=new THREE.Mesh(new THREE.ConeGeometry(4.1,2.5,4),mat(0xc94e37));
+roof.position.set(-8,4.7,-8);roof.rotation.y=Math.PI/4;scene.add(roof);
+cube(1.1,2,.15,0x8b5934,-8,1,-5.94);
+cube(1.1,1.1,.12,0x83d9ff,-9.3,2.2,-5.94);
+cube(1.1,1.1,.12,0x83d9ff,-6.7,2.2,-5.94);
 
-document.getElementById("seeds").innerHTML=crops.map((c,i)=>`
-<div class="crop">
-<div class="emoji">${c.emoji}</div><b>${c.name}</b>
-<p class="small">⏱ ${formatTime(c.time)}</p>
-<p class="small">🌱 Giá: ${c.cost} xu</p>
-<button class="green" onclick="buy(${i})">Mua hạt giống</button>
-</div>`).join("");
+// Cây
+function tree(x,z){
+ cube(.45,2,.45,0x86502c,x,1,z);
+ ball(1.35,0x279b48,x,2.8,z);
+ ball(.85,0x42b84d,x-.65,2.6,z+.1);
+ ball(.85,0x38a743,x+.65,2.7,z-.1);
+}
+for(let i=0;i<22;i++){
+ const a=i%2===0?-1:1;
+ tree(a*(9+(i%4)*2),-18+i*1.7);
+}
 
-document.getElementById("inventory").innerHTML=data.bag.length?
-data.bag.map((item,i)=>`<div class="crop" style="margin-bottom:10px">
-${item.emoji} <b>${item.name}</b>
-<button class="green" onclick="sell(${i})">Bán +${item.sell} xu</button>
-</div>`).join(""):"<p>Túi đồ đang trống. Hãy thu hoạch cây nhé! 🌱</p>";
+// Hàng rào
+for(let x=-15;x<=15;x+=2)cube(.18,.8,.18,0xe9d4a4,x,.4,14);
+for(let z=-12;z<=14;z+=2){
+ cube(.18,.8,.18,0xe9d4a4,-15,.4,z);
+ cube(.18,.8,.18,0xe9d4a4,15,.4,z);
 }
-function buy(i){
-let c=crops[i];
-if(data.coins<c.cost){alert("Không đủ xu rồi!");return}
-data.coins-=c.cost;
-selected=i;
-save();render();
-alert("Đã mua hạt giống "+c.name+"! Hãy về nông trại để trồng nhé.");
+for(let x=-15;x<=15;x+=2)cube(.18,.8,.18,0xe9d4a4,x,.4,-12);
+
+// Luống cây
+const plots=[];
+for(let row=0;row<2;row++){
+ for(let col=0;col<3;col++){
+  const x=4+col*2.6,z=-5+row*3;
+  cube(2.2,.22,2,0x89552d,x,.12,z);
+  cube(2,.12,1.8,0x634027,x,.25,z);
+  const plant=ball(.18,0x46ad39,x,.55,z);
+  const leaves=[];
+  for(let k=0;k<3;k++)leaves.push(ball(.12,0x48bc43,x+(k-1)*.28,.58,z));
+  plots.push({x,z,plant,leaves,ready:false});
+ }
 }
-function plant(i){
-let c=crops[selected];
-if(data.plots[i])return;
-if(data.coins<c.cost){alert("Không đủ xu mua hạt giống!");return}
-if(!confirm("Trồng "+c.name+" với giá "+c.cost+" xu nhé?"))return;
-data.coins-=c.cost;
-data.plots[i]={crop:selected,finish:Date.now()+c.time*1000};
-save();render();
+
+// Bé trai
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Mesh(new THREE.BoxGeometry(.85,1.05,.48),mat(0x258be0));
+body.position.y=1.35;player.add(body);
+const head=ball(.48,0xffd0a0,0,2.25,0);player.add(head);
+const hair=ball(.49,0x28201b,0,2.55,0);
+hair.scale.set(1,.55,1);player.add(hair);
+player.add(ball(.055,0x222222,-.16,2.28,.43));
+player.add(ball(.055,0x222222,.16,2.28,.43));
+player.add(cube(.28,.65,.3,0x315ca3,-.22,.4,0));
+player.add(cube(.28,.65,.3,0x315ca3,.22,.4,0));
+player.add(cube(.25,.75,.25,0xffd0a0,-.57,1.35,0));
+player.add(cube(.25,.75,.25,0xffd0a0,.57,1.35,0));
+player.position.set(0,0,4);
+
+// Cún con
+const pet=new THREE.Group();scene.add(pet);
+pet.add(ball(.42,0xc88a4b,0,.45,0));
+pet.add(ball(.32,0xdba66b,0,.85,.22));
+pet.add(ball(.13,0x704329,-.28,.83,.2));
+pet.add(ball(.13,0x704329,.28,.83,.2));
+pet.add(ball(.07,0x222222,0,.82,.52));
+pet.position.set(-2,0,5);
+
+let coins=100,harvested=0,moveX=0,moveZ=0;
+let jumping=false,jumpV=0,petCalled=false;
+const msg=document.getElementById('message');
+function say(t){
+ msg.textContent=t;msg.style.display='block';
+ clearTimeout(say.timer);
+ say.timer=setTimeout(()=>msg.style.display='none',1800);
 }
-function harvest(i){
-let p=data.plots[i];
-if(!p||Date.now()<p.finish)return;
-let c=crops[p.crop];
-data.bag.push({name:c.name,emoji:c.emoji,sell:c.sell});
-data.plots[i]=null;
-data.level=Math.floor(data.bag.length/5)+1;
-save();render();
+function updateHUD(){
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('progress').textContent=harvested;
 }
-function sell(i){
-let item=data.bag.splice(i,1)[0];
-data.coins+=item.sell;
-save();render();
+function nearestPlot(){
+ let best=null,dist=999;
+ plots.forEach(p=>{
+  const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);
+  if(d<dist){dist=d;best=p;}
+ });
+ return dist<2.5?best:null;
 }
-function tick(){
-data.plots.forEach((p,i)=>{
-if(!p)return;
-let el=document.getElementById("timer"+i);
-if(!el)return;
-let left=Math.ceil((p.finish-Date.now())/1000);
-if(left<=0){render();return}
-el.textContent="⏳ "+formatTime(left);
+document.getElementById('harvest').onclick=()=>{
+ const p=nearestPlot();
+ if(!p){say('Đến gần luống đất để gieo cây nhé!');return;}
+ if(!p.ready){
+  p.ready=true;p.plant.material=mat(0xff8d27);
+  p.plant.scale.set(1.2,1.8,1.2);
+  p.leaves.forEach(l=>l.material=mat(0x4caf50));
+  say('🥕 Cà rốt đã lớn! Bấm Gieo để thu hoạch.');
+ }else{
+  p.ready=false;p.plant.material=mat(0x46ad39);
+  p.plant.scale.set(1,1,1);
+  p.leaves.forEach(l=>l.material=mat(0x48bc43));
+  coins+=15;harvested++;updateHUD();
+  say('🎉 Thu hoạch thành công! +15 xu');
+  if(harvested>=3){
+   coins+=100;harvested=0;updateHUD();
+   say('🏆 Hoàn thành nhiệm vụ! +100 xu');
+  }
+ }
+};
+document.getElementById('pet').onclick=()=>{
+ petCalled=!petCalled;
+ say(petCalled?'🐶 Cún đang đi theo mày!':'🐶 Cún đang nghỉ ngơi!');
+};
+document.getElementById('jump').onclick=()=>{
+ if(player.position.y<.05){jumpV=.18;jumping=true;}
+};
+
+// Joystick
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');
+let active=false;
+function joystick(e){
+ const r=joy.getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ const max=38,len=Math.hypot(dx,dy);
+ if(len>max){dx=dx/len*max;dy=dy/len*max;}
+ stick.style.left=(37+dx)+'px';
+ stick.style.top=(37+dy)+'px';
+ moveX=dx/max;moveZ=dy/max;
+}
+joy.addEventListener('pointerdown',e=>{
+ active=true;joy.setPointerCapture(e.pointerId);joystick(e);
 });
+joy.addEventListener('pointermove',e=>{if(active)joystick(e);});
+function stopJoy(){
+ active=false;moveX=0;moveZ=0;
+ stick.style.left='33px';stick.style.top='33px';
 }
-render();
-setInterval(tick,1000);
+joy.addEventListener('pointerup',stopJoy);
+joy.addEventListener('pointercancel',stopJoy);
+
+// Bàn phím
+const keys={};
+addEventListener('keydown',e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.code==='Space')document.getElementById('jump').click();
+});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ let x=moveX,z=moveZ;
+ if(keys.a||keys.arrowleft)x=-1;
+ if(keys.d||keys.arrowright)x=1;
+ if(keys.w||keys.arrowup)z=-1;
+ if(keys.s||keys.arrowdown)z=1;
+ const length=Math.hypot(x,z);
+ if(length>0){
+  x/=length;z/=length;
+  player.position.x+=x*5*dt;
+  player.position.z+=z*5*dt;
+  player.rotation.y=Math.atan2(x,z);
+ }
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-13,13);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-10,12);
+ if(jumping){
+  player.position.y+=jumpV;jumpV-=.009;
+  if(player.position.y<=0){
+   player.position.y=0;jumping=false;
+  }
+ }
+ const target=new THREE.Vector3(
+  player.position.x-Math.sin(player.rotation.y)*1.8,
+  0,
+  player.position.z-Math.cos(player.rotation.y)*1.8
+ );
+ if(petCalled){
+  pet.position.lerp(target,.06);
+  pet.lookAt(player.position.x,0,player.position.z);
+ }else{
+  pet.position.lerp(new THREE.Vector3(-2,0,5),.025);
+ }
+ camera.position.lerp(
+  new THREE.Vector3(player.position.x,2,player.position.z+7),.08
+ );
+ camera.lookAt(player.position.x,1,player.position.z);
+ renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+})();
 </script>
 </body>
 </html>
