@@ -4,123 +4,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#287a45">
-<title>Nông Trại Play Together</title>
+<title>Nông trại vui vẻ</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#eaf7e9;color:#24552e;padding:15px;margin:0}
-header{background:linear-gradient(135deg,#287a45,#75bd67);color:white;padding:22px;border-radius:20px;text-align:center}
-h1{font-size:23px}
-.card{background:white;padding:17px;border-radius:16px;margin-top:15px;box-shadow:0 3px 12px #0001}
-input{width:100%;padding:13px;margin:7px 0;border:1px solid #cbdcc9;border-radius:10px;font-size:16px}
-button{background:#287a45;color:white;padding:12px;border:0;border-radius:10px;font-size:15px;margin:5px 2px}
-.item{background:#f0fff0;padding:13px;margin:10px 0;border-radius:12px}
-.time{font-size:23px;font-weight:bold;color:#287a45;margin:10px 0}
-small{color:#68816a}
+body{
+ margin:0;padding:15px;font-family:Arial,sans-serif;
+ background:linear-gradient(#75d8ff,#d8f7bd);
+ color:#365b37
+}
+.app{max-width:600px;margin:auto}
+header{
+ text-align:center;background:#fff4c9;
+ padding:20px;border-radius:25px;
+ box-shadow:0 7px #dfbd77
+}
+h1{color:#4c9c49;font-size:27px;margin:0}
+header p{margin-bottom:0}
+.scene{
+ margin-top:18px;text-align:center;padding:20px;
+ border-radius:25px;
+ background:linear-gradient(#77d9ff 0 48%,#8ad56e 48%);
+ box-shadow:0 7px #55a64d
+}
+.sun{font-size:45px}
+.house{font-size:65px;margin:10px}
+.panel{
+ background:white;border-radius:22px;
+ padding:18px;margin-top:18px;
+ box-shadow:0 6px #b6d9a9
+}
+h2{color:#4b9847;margin-top:0;font-size:20px}
+label{display:block;font-weight:bold;margin:12px 0 7px}
+select,input{
+ width:100%;padding:13px;border:2px solid #cce8c1;
+ border-radius:12px;font-size:16px;background:#fafff7
+}
+.time{display:flex;gap:10px}
+.time div{flex:1}
+button{
+ border:0;border-radius:13px;padding:13px;
+ font-size:16px;font-weight:bold
+}
+.add{width:100%;margin-top:15px;background:#61bb55;color:white}
+.crop{
+ display:flex;justify-content:space-between;
+ align-items:center;background:#f1faec;
+ padding:13px;border-radius:15px;margin-top:12px;gap:8px
+}
+.small{font-size:13px;margin-top:6px;color:#66806a}
+.delete{background:#ffe3df;color:#bd5145}
+footer{text-align:center;padding:20px}
 </style>
 </head>
 <body>
-
+<div class="app">
 <header>
-<h1>🌱 NÔNG TRẠI PLAY TOGETHER</h1>
-<p>Trợ lý nhắc giờ thu hoạch cây trồng</p>
+<h1>🌻 NÔNG TRẠI VUI VẺ 🌻</h1>
+<p>Chào mừng đến khu vườn của bạn!</p>
 </header>
 
-<div class="card">
-<h3>➕ Thêm cây trồng</h3>
-<input id="name" placeholder="Tên cây trồng">
-<input id="hours" type="number" min="0" placeholder="Số giờ" value="0">
-<input id="minutes" type="number" min="0" max="59" placeholder="Số phút" value="30">
-<button onclick="add()">🌱 Bắt đầu hẹn giờ</button>
-<button onclick="enableNotify()">🔔 Bật thông báo</button>
-<p id="status"><small>Thông báo chưa được kiểm tra</small></p>
+<div class="scene">
+<div class="sun">☀️</div>
+<div class="house">🏡 🌳 🌻 🌳</div>
+<b>Vườn cây xanh tươi</b>
+<p>Hãy chăm sóc cây mỗi ngày nhé!</p>
 </div>
 
-<div class="card">
-<h3>⏰ Danh sách thu hoạch</h3>
+<div class="panel">
+<h2>🌱 Gieo trồng cây mới</h2>
+<label>Chọn cây trồng</label>
+<select id="crop">
+<option>🥕 Cà rốt</option>
+<option>🍓 Dâu tây</option>
+<option>🫐 Việt quất</option>
+<option>🍄 Nấm</option>
+<option>🌽 Ngô</option>
+<option>🍅 Cà chua</option>
+<option>🌵 Xương rồng</option>
+<option>🍎 Táo</option>
+<option>🍇 Nho</option>
+<option>🎃 Bí ngô</option>
+<option>🍉 Dưa hấu</option>
+<option>🥥 Dừa</option>
+<option>🥭 Xoài</option>
+<option>🫘 Đậu</option>
+<option>⭐ Khế</option>
+<option>🥬 Rau xà lách</option>
+<option>🍋 Chanh</option>
+<option>🌿 Nhân sâm</option>
+<option>🍈 Đu đủ</option>
+<option>🍃 Sung</option>
+</select>
+
+<label>Thời gian cây lớn</label>
+<div class="time">
+<div>
+<input id="hours" type="number" min="0" value="0">
+<div class="small">Giờ</div>
+</div>
+<div>
+<input id="minutes" type="number" min="0" max="59" value="10">
+<div class="small">Phút</div>
+</div>
+</div>
+<button class="add" onclick="addCrop()">🌱 TRỒNG CÂY</button>
+</div>
+
+<div class="panel">
+<h2>🌳 Vườn cây của tôi</h2>
 <div id="list"></div>
+</div>
+<footer>🌼 Chúc bạn thu hoạch thật nhiều! 🌼</footer>
 </div>
 
 <script>
-let plants=[];
-try{
-plants=JSON.parse(localStorage.getItem("farmPlants")||"[]");
-}catch(e){plants=[];}
+let crops=JSON.parse(localStorage.getItem("farmCrops")||"[]");
 
 function save(){
-localStorage.setItem("farmPlants",JSON.stringify(plants));
-}
-
-function add(){
-let name=document.getElementById("name").value.trim()||"Cây trồng";
-let h=Number(document.getElementById("hours").value)||0;
-let m=Number(document.getElementById("minutes").value)||0;
-if(h<0||m<0||m>59||h*60+m<=0){
-alert("Hãy nhập thời gian hợp lệ!");
-return;
-}
-plants.push({
-id:Date.now(),
-name:name,
-end:Date.now()+(h*60+m)*60000,
-done:false
-});
-save();
-document.getElementById("name").value="";
+localStorage.setItem("farmCrops",JSON.stringify(crops));
 render();
 }
 
-async function enableNotify(){
-if(!("Notification" in window)){
-alert("Trình duyệt không hỗ trợ thông báo.");
+function addCrop(){
+let name=document.getElementById("crop").value;
+let h=Number(document.getElementById("hours").value);
+let m=Number(document.getElementById("minutes").value);
+
+if(h<0||m<0||m>59||h+m===0){
+alert("Hãy nhập thời gian hợp lệ!");
 return;
 }
-let p=await Notification.requestPermission();
-document.getElementById("status").textContent=
-p==="granted"?"🔔 Đã bật thông báo!":"Chưa cấp quyền thông báo.";
+
+crops.push({
+name:name,
+finish:Date.now()+(h*60+m)*60000
+});
+save();
+alert("Đã trồng cây thành công! 🌱");
+}
+
+function removeCrop(i){
+crops.splice(i,1);
+save();
 }
 
 function render(){
 let list=document.getElementById("list");
-list.innerHTML="";
-if(plants.length===0){
-list.textContent="Chưa có cây trồng nào.";
+
+if(crops.length===0){
+list.innerHTML="<p>🌱 Chưa có cây nào. Hãy trồng cây nhé!</p>";
 return;
 }
-plants.forEach(p=>{
-let left=Math.max(0,Math.ceil((p.end-Date.now())/1000));
-if(left===0&&!p.done){
-p.done=true;
-if("Notification" in window&&Notification.permission==="granted"){
-new Notification("🌱 Play Together",{
-body:"Đến giờ thu hoạch: "+p.name
-});
+
+list.innerHTML=crops.map((c,i)=>{
+let left=c.finish-Date.now();
+let time;
+
+if(left<=0){
+time="🎉 ĐÃ ĐẾN GIỜ THU HOẠCH!";
+}else{
+let s=Math.floor(left/1000);
+let hh=Math.floor(s/3600);
+let mm=Math.floor((s%3600)/60);
+let ss=s%60;
+time="⏳ Còn "+hh+" giờ "+mm+" phút "+ss+" giây";
 }
-}
-let div=document.createElement("div");
-div.className="item";
-let title=document.createElement("b");
-title.textContent="🌿 "+p.name;
-let time=document.createElement("div");
-time.className="time";
-time.textContent=p.done?"🎉 ĐẾN GIỜ THU HOẠCH!":
-Math.floor(left/3600)+" giờ "+
-Math.floor(left%3600/60)+" phút "+
-left%60+" giây";
-let del=document.createElement("button");
-del.textContent="Xóa";
-del.onclick=()=>{
-plants=plants.filter(x=>x.id!==p.id);
-save();render();
-};
-div.append(title,time,del);
-list.append(div);
-});
-save();
+
+return `<div class="crop">
+<div><b>${c.name}</b><div class="small">${time}</div></div>
+<button class="delete" onclick="removeCrop(${i})">Xóa</button>
+</div>`;
+}).join("");
 }
 
 render();
 setInterval(render,1000);
+
+if("Notification" in window&&Notification.permission==="default"){
+Notification.requestPermission();
+}
 </script>
 </body>
 </html>
