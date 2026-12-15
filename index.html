@@ -4,185 +4,187 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nông trại vui vẻ</title>
+<title>Nông Trại Vui Vẻ 5.0</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:15px;font-family:Arial,sans-serif;
- background:linear-gradient(#75d8ff,#d8f7bd);
- color:#365b37
-}
-.app{max-width:600px;margin:auto}
-header{
- text-align:center;background:#fff4c9;
- padding:20px;border-radius:25px;
- box-shadow:0 7px #dfbd77
-}
-h1{color:#4c9c49;font-size:27px;margin:0}
-header p{margin-bottom:0}
-.scene{
- margin-top:18px;text-align:center;padding:20px;
- border-radius:25px;
- background:linear-gradient(#77d9ff 0 48%,#8ad56e 48%);
- box-shadow:0 7px #55a64d
-}
-.sun{font-size:45px}
-.house{font-size:65px;margin:10px}
-.panel{
- background:white;border-radius:22px;
- padding:18px;margin-top:18px;
- box-shadow:0 6px #b6d9a9
-}
-h2{color:#4b9847;margin-top:0;font-size:20px}
-label{display:block;font-weight:bold;margin:12px 0 7px}
-select,input{
- width:100%;padding:13px;border:2px solid #cce8c1;
- border-radius:12px;font-size:16px;background:#fafff7
-}
-.time{display:flex;gap:10px}
-.time div{flex:1}
-button{
- border:0;border-radius:13px;padding:13px;
- font-size:16px;font-weight:bold
-}
-.add{width:100%;margin-top:15px;background:#61bb55;color:white}
-.crop{
- display:flex;justify-content:space-between;
- align-items:center;background:#f1faec;
- padding:13px;border-radius:15px;margin-top:12px;gap:8px
-}
-.small{font-size:13px;margin-top:6px;color:#66806a}
-.delete{background:#ffe3df;color:#bd5145}
-footer{text-align:center;padding:20px}
+body{margin:0;font-family:Arial,sans-serif;background:#b9edff;color:#38533c}
+header{background:linear-gradient(#70d8ff,#b8f1ff);padding:22px 12px;text-align:center}
+h1{margin:0;color:#fff;text-shadow:2px 3px #5599b0;font-size:27px}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{background:#fff;padding:9px 15px;border-radius:18px;font-weight:bold;box-shadow:0 3px #a2cdd2}
+nav{display:flex;gap:8px;padding:12px;justify-content:center;flex-wrap:wrap}
+button{border:0;border-radius:15px;padding:11px 16px;font-weight:bold;background:#fff;color:#45664b;box-shadow:0 3px #c4d7c5;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:none}
+button.active,.green{background:#65d77a;color:white;box-shadow:0 3px #3aab55}
+main{padding:12px;max-width:850px;margin:auto}
+.panel{background:#ffffffd9;border-radius:22px;padding:16px;margin-bottom:15px;box-shadow:0 4px 10px #78b8b766}
+h2{margin:0 0 12px;color:#4c9d60}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plot,.crop{background:#eaffdf;border:2px solid #c5eab0;border-radius:18px;padding:12px;text-align:center}
+.plot .emoji{font-size:38px}
+.crop{background:#fff8dc}
+.crop .emoji{font-size:34px}
+.small{font-size:13px;color:#6c806b;margin:7px 0}
+.timer{font-weight:bold;color:#e17d35;margin:8px}
+button:disabled{opacity:.45}
+footer{text-align:center;padding:20px;color:#638b83;font-size:12px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<div class="app">
 <header>
-<h1>🌻 NÔNG TRẠI VUI VẺ 🌻</h1>
-<p>Chào mừng đến khu vườn của bạn!</p>
+<h1>🌈 NÔNG TRẠI VUI VẺ 🌈</h1>
+<div class="stats">
+<div class="stat">🪙 <span id="coins">500</span> xu</div>
+<div class="stat">⭐ Cấp <span id="level">1</span></div>
+<div class="stat">🌱 <span id="count">0</span>/20 ô</div>
+</div>
 </header>
 
-<div class="scene">
-<div class="sun">☀️</div>
-<div class="house">🏡 🌳 🌻 🌳</div>
-<b>Vườn cây xanh tươi</b>
-<p>Hãy chăm sóc cây mỗi ngày nhé!</p>
-</div>
+<nav>
+<button class="active" onclick="showPage('farm',this)">🏡 Nông trại</button>
+<button onclick="showPage('shop',this)">🛒 Cửa hàng</button>
+<button onclick="showPage('bag',this)">🎒 Túi đồ</button>
+</nav>
 
-<div class="panel">
-<h2>🌱 Gieo trồng cây mới</h2>
-<label>Chọn cây trồng</label>
-<select id="crop">
-<option>🥕 Cà rốt</option>
-<option>🍓 Dâu tây</option>
-<option>🫐 Việt quất</option>
-<option>🍄 Nấm</option>
-<option>🌽 Ngô</option>
-<option>🍅 Cà chua</option>
-<option>🌵 Xương rồng</option>
-<option>🍎 Táo</option>
-<option>🍇 Nho</option>
-<option>🎃 Bí ngô</option>
-<option>🍉 Dưa hấu</option>
-<option>🥥 Dừa</option>
-<option>🥭 Xoài</option>
-<option>🫘 Đậu</option>
-<option>⭐ Khế</option>
-<option>🥬 Rau xà lách</option>
-<option>🍋 Chanh</option>
-<option>🌿 Nhân sâm</option>
-<option>🍈 Đu đủ</option>
-<option>🍃 Sung</option>
-</select>
+<main>
+<section id="farm" class="panel">
+<h2>🌻 Khu vườn của bạn</h2>
+<p class="small">Chọn ô đất để trồng cây. Cây sẽ tự đếm ngược thời gian!</p>
+<div class="grid" id="plots"></div>
+</section>
 
-<label>Thời gian cây lớn</label>
-<div class="time">
-<div>
-<input id="hours" type="number" min="0" value="0">
-<div class="small">Giờ</div>
-</div>
-<div>
-<input id="minutes" type="number" min="0" max="59" value="10">
-<div class="small">Phút</div>
-</div>
-</div>
-<button class="add" onclick="addCrop()">🌱 TRỒNG CÂY</button>
-</div>
+<section id="shop" class="panel" hidden>
+<h2>🛒 Cửa hàng hạt giống</h2>
+<div class="grid" id="seeds"></div>
+</section>
 
-<div class="panel">
-<h2>🌳 Vườn cây của tôi</h2>
-<div id="list"></div>
-</div>
-<footer>🌼 Chúc bạn thu hoạch thật nhiều! 🌼</footer>
-</div>
+<section id="bag" class="panel" hidden>
+<h2>🎒 Túi nông sản</h2>
+<div id="inventory"></div>
+</section>
+</main>
+<footer>🌼 Chăm sóc khu vườn mỗi ngày nhé! 🌼</footer>
 
 <script>
-let crops=JSON.parse(localStorage.getItem("farmCrops")||"[]");
+const crops=[
+{name:"Cà rốt",emoji:"🥕",time:15,cost:10,sell:25},
+{name:"Dâu tây",emoji:"🍓",time:54,cost:20,sell:45},
+{name:"Việt quất",emoji:"🫐",time:283,cost:35,sell:75},
+{name:"Nấm",emoji:"🍄",time:480,cost:40,sell:90},
+{name:"Ngô",emoji:"🌽",time:720,cost:50,sell:110},
+{name:"Bí ngô",emoji:"🎃",time:1470,cost:70,sell:150},
+{name:"Dưa hấu",emoji:"🍉",time:2250,cost:100,sell:220},
+{name:"Dừa",emoji:"🥥",time:129600,cost:150,sell:350},
+{name:"Cà chua",emoji:"🍅",time:180,cost:30,sell:65},
+{name:"Nho",emoji:"🍇",time:600,cost:60,sell:130},
+{name:"Hoa hướng dương",emoji:"🌻",time:900,cost:55,sell:120},
+{name:"Khoai tây",emoji:"🥔",time:300,cost:25,sell:60},
+{name:"Ớt",emoji:"🌶️",time:420,cost:35,sell:80},
+{name:"Táo",emoji:"🍎",time:1800,cost:90,sell:200},
+{name:"Chuối",emoji:"🍌",time:1200,cost:75,sell:165},
+{name:"Cam",emoji:"🍊",time:1000,cost:65,sell:145},
+{name:"Lê",emoji:"🍐",time:1100,cost:70,sell:155},
+{name:"Hoa hồng",emoji:"🌹",time:1500,cost:85,sell:190},
+{name:"Dứa",emoji:"🍍",time:2000,cost:95,sell:210},
+{name:"Thanh long",emoji:"🐉",time:2400,cost:110,sell:240}
+];
+
+let data;
+try{data=JSON.parse(localStorage.getItem("farm50"))}catch(e){}
+if(!data)data={coins:500,level:1,plots:Array(20).fill(null),bag:[]};
+data.plots=data.plots||Array(20).fill(null);
+data.bag=data.bag||[];
+data.coins=data.coins??500;
+data.level=data.level??1;
+
+let selected=0;
 
 function save(){
-localStorage.setItem("farmCrops",JSON.stringify(crops));
+localStorage.setItem("farm50",JSON.stringify(data));
+}
+function showPage(page,btn){
+document.querySelectorAll("main section").forEach(s=>s.hidden=true);
+document.getElementById(page).hidden=false;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
 render();
 }
-
-function addCrop(){
-let name=document.getElementById("crop").value;
-let h=Number(document.getElementById("hours").value);
-let m=Number(document.getElementById("minutes").value);
-
-if(h<0||m<0||m>59||h+m===0){
-alert("Hãy nhập thời gian hợp lệ!");
-return;
+function formatTime(sec){
+sec=Math.max(0,Math.ceil(sec));
+let h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+if(h)return h+" giờ "+m+" phút";
+if(m)return m+" phút "+s+" giây";
+return s+" giây";
 }
-
-crops.push({
-name:name,
-finish:Date.now()+(h*60+m)*60000
-});
-save();
-alert("Đã trồng cây thành công! 🌱");
-}
-
-function removeCrop(i){
-crops.splice(i,1);
-save();
-}
-
 function render(){
-let list=document.getElementById("list");
-
-if(crops.length===0){
-list.innerHTML="<p>🌱 Chưa có cây nào. Hãy trồng cây nhé!</p>";
-return;
-}
-
-list.innerHTML=crops.map((c,i)=>{
-let left=c.finish-Date.now();
-let time;
-
-if(left<=0){
-time="🎉 ĐÃ ĐẾN GIỜ THU HOẠCH!";
-}else{
-let s=Math.floor(left/1000);
-let hh=Math.floor(s/3600);
-let mm=Math.floor((s%3600)/60);
-let ss=s%60;
-time="⏳ Còn "+hh+" giờ "+mm+" phút "+ss+" giây";
-}
-
-return `<div class="crop">
-<div><b>${c.name}</b><div class="small">${time}</div></div>
-<button class="delete" onclick="removeCrop(${i})">Xóa</button>
-</div>`;
+document.getElementById("coins").textContent=data.coins;
+document.getElementById("level").textContent=data.level;
+document.getElementById("count").textContent=data.plots.filter(Boolean).length;
+document.getElementById("plots").innerHTML=data.plots.map((p,i)=>{
+if(!p)return `<div class="plot"><div class="emoji">🟫</div><b>Ô đất ${i+1}</b><p class="small">Đất trống</p><button class="green" onclick="plant(${i})">🌱 Trồng cây</button></div>`;
+let crop=crops[p.crop],left=Math.ceil((p.finish-Date.now())/1000);
+if(left<=0)return `<div class="plot"><div class="emoji">${crop.emoji}</div><b>${crop.name}</b><p class="timer">✨ Đã chín!</p><button class="green" onclick="harvest(${i})">🧺 Thu hoạch</button></div>`;
+return `<div class="plot"><div class="emoji">${crop.emoji}</div><b>${crop.name}</b><p class="timer" id="timer${i}">⏳ ${formatTime(left)}</p><div class="small">Đang lớn lên...</div></div>`;
 }).join("");
-}
 
+document.getElementById("seeds").innerHTML=crops.map((c,i)=>`
+<div class="crop">
+<div class="emoji">${c.emoji}</div><b>${c.name}</b>
+<p class="small">⏱ ${formatTime(c.time)}</p>
+<p class="small">🌱 Giá: ${c.cost} xu</p>
+<button class="green" onclick="buy(${i})">Mua hạt giống</button>
+</div>`).join("");
+
+document.getElementById("inventory").innerHTML=data.bag.length?
+data.bag.map((item,i)=>`<div class="crop" style="margin-bottom:10px">
+${item.emoji} <b>${item.name}</b>
+<button class="green" onclick="sell(${i})">Bán +${item.sell} xu</button>
+</div>`).join(""):"<p>Túi đồ đang trống. Hãy thu hoạch cây nhé! 🌱</p>";
+}
+function buy(i){
+let c=crops[i];
+if(data.coins<c.cost){alert("Không đủ xu rồi!");return}
+data.coins-=c.cost;
+selected=i;
+save();render();
+alert("Đã mua hạt giống "+c.name+"! Hãy về nông trại để trồng nhé.");
+}
+function plant(i){
+let c=crops[selected];
+if(data.plots[i])return;
+if(data.coins<c.cost){alert("Không đủ xu mua hạt giống!");return}
+if(!confirm("Trồng "+c.name+" với giá "+c.cost+" xu nhé?"))return;
+data.coins-=c.cost;
+data.plots[i]={crop:selected,finish:Date.now()+c.time*1000};
+save();render();
+}
+function harvest(i){
+let p=data.plots[i];
+if(!p||Date.now()<p.finish)return;
+let c=crops[p.crop];
+data.bag.push({name:c.name,emoji:c.emoji,sell:c.sell});
+data.plots[i]=null;
+data.level=Math.floor(data.bag.length/5)+1;
+save();render();
+}
+function sell(i){
+let item=data.bag.splice(i,1)[0];
+data.coins+=item.sell;
+save();render();
+}
+function tick(){
+data.plots.forEach((p,i)=>{
+if(!p)return;
+let el=document.getElementById("timer"+i);
+if(!el)return;
+let left=Math.ceil((p.finish-Date.now())/1000);
+if(left<=0){render();return}
+el.textContent="⏳ "+formatTime(left);
+});
+}
 render();
-setInterval(render,1000);
-
-if("Notification" in window&&Notification.permission==="default"){
-Notification.requestPermission();
-}
+setInterval(tick,1000);
 </script>
 </body>
 </html>
