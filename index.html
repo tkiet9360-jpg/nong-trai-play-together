@@ -1,1 +1,126 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#287a45">
+<title>Nông Trại Play Together</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#eaf7e9;color:#24552e;padding:15px;margin:0}
+header{background:linear-gradient(135deg,#287a45,#75bd67);color:white;padding:22px;border-radius:20px;text-align:center}
+h1{font-size:23px}
+.card{background:white;padding:17px;border-radius:16px;margin-top:15px;box-shadow:0 3px 12px #0001}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #cbdcc9;border-radius:10px;font-size:16px}
+button{background:#287a45;color:white;padding:12px;border:0;border-radius:10px;font-size:15px;margin:5px 2px}
+.item{background:#f0fff0;padding:13px;margin:10px 0;border-radius:12px}
+.time{font-size:23px;font-weight:bold;color:#287a45;margin:10px 0}
+small{color:#68816a}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌱 NÔNG TRẠI PLAY TOGETHER</h1>
+<p>Trợ lý nhắc giờ thu hoạch cây trồng</p>
+</header>
+
+<div class="card">
+<h3>➕ Thêm cây trồng</h3>
+<input id="name" placeholder="Tên cây trồng">
+<input id="hours" type="number" min="0" placeholder="Số giờ" value="0">
+<input id="minutes" type="number" min="0" max="59" placeholder="Số phút" value="30">
+<button onclick="add()">🌱 Bắt đầu hẹn giờ</button>
+<button onclick="enableNotify()">🔔 Bật thông báo</button>
+<p id="status"><small>Thông báo chưa được kiểm tra</small></p>
+</div>
+
+<div class="card">
+<h3>⏰ Danh sách thu hoạch</h3>
+<div id="list"></div>
+</div>
+
+<script>
+let plants=[];
+try{
+plants=JSON.parse(localStorage.getItem("farmPlants")||"[]");
+}catch(e){plants=[];}
+
+function save(){
+localStorage.setItem("farmPlants",JSON.stringify(plants));
+}
+
+function add(){
+let name=document.getElementById("name").value.trim()||"Cây trồng";
+let h=Number(document.getElementById("hours").value)||0;
+let m=Number(document.getElementById("minutes").value)||0;
+if(h<0||m<0||m>59||h*60+m<=0){
+alert("Hãy nhập thời gian hợp lệ!");
+return;
+}
+plants.push({
+id:Date.now(),
+name:name,
+end:Date.now()+(h*60+m)*60000,
+done:false
+});
+save();
+document.getElementById("name").value="";
+render();
+}
+
+async function enableNotify(){
+if(!("Notification" in window)){
+alert("Trình duyệt không hỗ trợ thông báo.");
+return;
+}
+let p=await Notification.requestPermission();
+document.getElementById("status").textContent=
+p==="granted"?"🔔 Đã bật thông báo!":"Chưa cấp quyền thông báo.";
+}
+
+function render(){
+let list=document.getElementById("list");
+list.innerHTML="";
+if(plants.length===0){
+list.textContent="Chưa có cây trồng nào.";
+return;
+}
+plants.forEach(p=>{
+let left=Math.max(0,Math.ceil((p.end-Date.now())/1000));
+if(left===0&&!p.done){
+p.done=true;
+if("Notification" in window&&Notification.permission==="granted"){
+new Notification("🌱 Play Together",{
+body:"Đến giờ thu hoạch: "+p.name
+});
+}
+}
+let div=document.createElement("div");
+div.className="item";
+let title=document.createElement("b");
+title.textContent="🌿 "+p.name;
+let time=document.createElement("div");
+time.className="time";
+time.textContent=p.done?"🎉 ĐẾN GIỜ THU HOẠCH!":
+Math.floor(left/3600)+" giờ "+
+Math.floor(left%3600/60)+" phút "+
+left%60+" giây";
+let del=document.createElement("button");
+del.textContent="Xóa";
+del.onclick=()=>{
+plants=plants.filter(x=>x.id!==p.id);
+save();render();
+};
+div.append(title,time,del);
+list.append(div);
+});
+save();
+}
+
+render();
+setInterval(render,1000);
+</script>
+</body>
+</html>
